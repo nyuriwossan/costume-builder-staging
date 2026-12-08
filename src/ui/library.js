@@ -183,13 +183,13 @@ function useSheet(app, ed) {
       const r = useOutfitEntry(o, entry, { mode: ed.mode, form: ed.form });
       body.push(h('p', { class: 'field-note', text: ed.mode === 'replace' ? '今の設計は、画面上部の「元に戻す」で戻せます。'
         : '衣装と小物を足します。セットの配色は今のものを残します。' + (r.setLinks ? `セットの配色に連動している色（${r.setLinks}か所）は、今の配色で決まります。` : '') }));
-      run = () => ({ outfit: r.outfit, label: ed.mode === 'replace' ? `「${entry.name}」を開く` : `「${entry.name}」を追加` });
+      run = () => ({ outfit: r.outfit, label: ed.mode === 'replace' ? `衣装セット『${entry.name}』を適用` : `『${entry.name}』を追加` });
       previewText = detailedSentences(r.outfit).sentences.join('\n');
     } else if (entry.kind === 'garment') {
       if (entry.meta.accessoryCount) body.push(segmented({ k: 'lib:use:acc', label: `付属の小物（${entry.meta.accessoryCount}）`, value: ed.includeAccessories ? 'yes' : 'no',
         options: [{ id: 'yes', labelJa: '一緒に使う' }, { id: 'no', labelJa: '使わない' }], onChange: (v) => set((x) => { x.includeAccessories = v === 'yes'; }) }));
       const r = useGarmentEntry(o, entry, { form: ed.form, includeAccessories: ed.includeAccessories });
-      run = () => ({ outfit: r.outfit, label: `「${entry.name}」を追加`, focus: r.iid });
+      run = () => ({ outfit: r.outfit, label: `『${entry.name}』を追加`, focus: r.iid });
       previewText = detailedSentences({ ...r.outfit, garments: [r.outfit.garments.at(-1)], accessories: r.outfit.accessories.filter((a) => r.accessoryIids.includes(a.iid)), layering: [] }).sentences.join('\n');
     } else if (entry.kind === 'part') {
       const fixedTarget = !!ed.ctx.gIid;
@@ -219,7 +219,7 @@ function useSheet(app, ed) {
           }
           if (!blocked) {
             const r = usePartEntry(o, ed.targetG, entry, { form: ed.form, side: ed.side || undefined, replace: ed.replace, acceptDrop: ed.acceptDrop });
-            run = () => ({ outfit: r.outfit, label: `「${entry.name}」を取り付け`, focus: ed.targetG });
+            run = () => ({ outfit: r.outfit, label: `${getPartType(entry.meta.partType)?.labelJa || '部位'}に『${entry.name}』を適用`, focus: ed.targetG });
             const tg = r.outfit.garments.find((x) => x.iid === ed.targetG);
             previewText = detailedSentences({ ...r.outfit, garments: [tg], accessories: [], layering: [] }).sentences.join('\n');
           }
@@ -256,7 +256,7 @@ function useSheet(app, ed) {
         }
         if (!blocked) {
           const r = useAccessoryEntry(o, entry, { form: ed.form, side, attachedTo: ed.attachedTo, location: ed.location, acceptDrop: ed.acceptDrop });
-          run = () => ({ outfit: r.outfit, label: `「${entry.name}」を追加` });
+          run = () => ({ outfit: r.outfit, label: `『${entry.name}』を追加` });
           const p = accessoryPhrases(r.outfit).list.find((x) => x.iid === r.iid);
           previewText = p && p.phrase ? p.phrase.noun : '';
         }
@@ -269,7 +269,7 @@ function useSheet(app, ed) {
       })));
       body.push(h('p', { class: 'field-note', text: 'いまのセットの配色を置き換えます。配色に連動している色も変わります。「元に戻す」で戻せます。' }));
       const r = usePaletteEntry(o, entry);
-      run = () => ({ outfit: r.outfit, label: `配色「${entry.name}」を適用` });
+      run = () => ({ outfit: r.outfit, label: `配色『${entry.name}』を適用` });
     }
   } catch (e) { blocked = e.messageJa || e.message; run = null; }
   if (issues.length) body.push(h('p', { class: 'field-note', text: `今の語彙にない値が ${issues.length} 件あります。値は残しますが、プロンプトには出力しません。` }));
@@ -476,7 +476,7 @@ function importSheet(app, ed) {
       h('p', { text: `${o.name || '名前のない衣装セット'}：衣装 ${o.garments.length}・小物 ${(o.accessories || []).length}` }),
       h('pre', { class: 'output output--small', lang: 'en', text: detailedSentences(o).sentences.join('\n') || '（出力できる内容がありません）' }),
       button('今の設計と入れ替える', () => {
-        if (app.commit(clone(o), '衣装セットを読み込み')) { app.closeEditor(); app.go('board'); }
+        if (app.commit(clone(o), '読み込んだ衣装セットを適用')) { app.closeEditor(); app.go('board'); }
       }, { class: 'btn btn--ink btn--wide', 'data-k': 'lib:import:outfit:replace' }),
       h('p', { class: 'field-note', text: '入れ替えた後も、画面上部の「元に戻す」で今の設計に戻せます。' }),
       button('ライブラリに衣装セットとして保存', async () => {

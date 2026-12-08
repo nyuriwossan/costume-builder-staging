@@ -49,6 +49,8 @@ export function startApp(root) {
     isDesktop: () => window.matchMedia(DESKTOP).matches,
     setUi(patch) { Object.assign(app.ui, patch); render(); },
     /** 設計データを確定する。失敗は画面に表示し、状態は変えない */
+    /** 設計を変更する。label は「〜を追加」「〜を変更」のように、サ変名詞（追加・変更・削除・複製・解除・設定・維持・再表示・開始・反転・適用）で終える。
+     *  通知は label + 'しました'、取り消しの通知は「label」を元に戻しました、になる */
     commit(fnOrOutfit, label, { toast = true } = {}) {
       try {
         const next = typeof fnOrOutfit === 'function' ? fnOrOutfit(store.get()) : fnOrOutfit;

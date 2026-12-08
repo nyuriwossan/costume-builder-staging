@@ -441,7 +441,7 @@ function layeringEditor(app, ed) {
     if (below.reason === 'coverage') return null; // 範囲が重ならない衣装は候補に出さない
     const isUnder = under.some((r) => r.under === x.iid), isOver = over.some((r) => r.over === x.iid);
     const btn = (label, chk, overId, underId, k, active) => button(label, () => {
-      if (chk.reverse) app.commit((y) => O.setLayering(y, overId, underId, { replaceReverse: true }), '重ね着の向きを入れ替え');
+      if (chk.reverse) app.commit((y) => O.setLayering(y, overId, underId, { replaceReverse: true }), '重ね着の向きを反転');
       else app.commit((y) => O.setLayering(y, overId, underId), '重ね着を設定');
     }, { class: 'btn btn--sm' + (active ? ' btn--ink' : ''), disabled: !chk.ok || active, 'data-k': k, 'aria-pressed': String(active) });
     return h('li', { class: 'lay-row' },
@@ -514,7 +514,7 @@ function baseChange(app, ed) {
     !ed.plan.keep.length && !ed.plan.dormant.length && !ed.plan.restore.length ? h('p', { class: 'field-note', text: '付けている部位はありません。' }) : null,
     h('p', { class: 'field-note', text: '色・素材・装飾・重ね着の関係はそのまま引き継ぎます。' })
   ], actions: [cancelBtn(app), button('ベースを変更する', () => {
-    if (app.commit((o) => O.changeBase(o, g.iid, ed.catalogId), `ベースを「${to.labelJa}」へ変更`)) app.closeEditor();
+    if (app.commit((o) => O.changeBase(o, g.iid, ed.catalogId), `ベースを『${to.labelJa}』へ変更`)) app.closeEditor();
   }, { class: 'btn btn--ink', 'data-k': 'ed:commit' })] });
 }
 function dormantList(app, ed) {

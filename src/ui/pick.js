@@ -23,7 +23,7 @@ export function renderPick(app) {
       return;
     }
     let iid = null;
-    const ok = app.commit((o) => { const r = O.addGarment(o, entry.id); iid = r.iid; return r.outfit; }, `「${entry.labelJa}」を追加`);
+    const ok = app.commit((o) => { const r = O.addGarment(o, entry.id); iid = r.iid; return r.outfit; }, `『${entry.labelJa}』を追加`);
     if (ok) {
       app.ui.activeGarment = iid;
       app.go('board');
