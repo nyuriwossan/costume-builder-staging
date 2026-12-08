@@ -1,0 +1,162 @@
+/* 単品衣服カタログ。
+ * ref のある項目は旧語彙（日本語名・英語は旧辞書から引く）、id のある項目は新規（cb_）。
+ * 旧「基本衣装」のうち一着として成立するものはここへ移し、それ以外はセット衣装として残す（catalog.js）。
+ * 一着ずつの構造（襟・袖など）は衣服名に焼き込まない。ベース固有の構造は旧辞書の英語に含まれる範囲だけ。
+ *
+ * group    … ベース選択の分類タブ
+ * kind     … 衣服種別（出せる部位と丈の候補を決める）
+ * cover    … 被覆範囲 U=上半身 L=下半身
+ * layer    … カタログ由来の層の初期値（ユーザーが確定した重ね着関係とは別）
+ * styles   … 絞り込み用の様式 */
+
+const U = ['cb_zone_upper'], L = ['cb_zone_lower'], UL = ['cb_zone_upper', 'cb_zone_lower'];
+const MOD = 'cb_style_modern', HIS = 'cb_style_historical', ETH = 'cb_style_ethnic', FAN = 'cb_style_fantasy', STG = 'cb_style_stage';
+
+export const singleGarments = [
+  // 全身
+  { id: 'cb_dress', labelJa: 'ワンピース', en: 'dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD, HIS, FAN], aliases: ['ドレス', 'one-piece'] },
+  { ref: 'garments/shirt_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/knit_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/tshirt_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/wrap_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/slip_dress_outer', group: 'cb_group_full', kind: 'cb_kind_slip', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/cocktail_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/mod_shift_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD, HIS] },
+  { ref: 'garments/pinafore_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'cb_mid', styles: [MOD, HIS], aliases: ['ジャンパースカート'] },
+  { ref: 'garments/ball_gown', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [HIS, FAN, STG] },
+  { ref: 'garments/pannier_court_gown', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [HIS] },
+  { ref: 'garments/gothic_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [FAN] },
+  { ref: 'garments/lolita_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD, FAN] },
+  { ref: 'garments/witch_coat_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [FAN] },
+  { ref: 'garments/nurse_dress', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [MOD, STG] },
+  { ref: 'garments/flamenco', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [ETH, STG] },
+  { ref: 'garments/classical_tutu', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [STG] },
+  { ref: 'garments/qipao', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [ETH], aliases: ['チャイナドレス'] },
+  { id: 'cb_kirtle', labelJa: 'カートル（中世の長衣ドレス）', en: 'kirtle', group: 'cb_group_full', kind: 'cb_kind_dress', cover: UL, layer: 'main', styles: [HIS, FAN] },
+  { id: 'cb_jumpsuit', labelJa: 'ジャンプスーツ', en: 'jumpsuit', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/utility_romper', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/work_coveralls', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/bib_overalls', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'cb_mid', styles: [MOD] },
+  { ref: 'garments/flight_suit', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/costume_jumpsuit', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [STG] },
+  { ref: 'garments/stage_unitard', group: 'cb_group_full', kind: 'cb_kind_leotard', cover: UL, layer: 'main', styles: [STG] },
+  { id: 'cb_leotard', labelJa: 'レオタード', en: 'leotard', group: 'cb_group_full', kind: 'cb_kind_leotard', cover: UL, layer: 'main', styles: [STG] },
+  { ref: 'garments/classic_one_piece', group: 'cb_group_full', kind: 'cb_kind_leotard', cover: UL, layer: 'main', styles: [MOD], aliases: ['水着'] },
+  { ref: 'garments/competition_swimsuit', group: 'cb_group_full', kind: 'cb_kind_leotard', cover: UL, layer: 'main', styles: [MOD], aliases: ['水着'] },
+  { ref: 'garments/full_wetsuit', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'main', styles: [MOD] },
+  { ref: 'garments/pressure_suit', group: 'cb_group_full', kind: 'cb_kind_jumpsuit', cover: UL, layer: 'outer', styles: [FAN] },
+  { ref: 'garments/kimono', group: 'cb_group_full', kind: 'cb_kind_kimono', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/furisode', group: 'cb_group_full', kind: 'cb_kind_kimono', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/yukata', group: 'cb_group_full', kind: 'cb_kind_kimono', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/changshan', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/kaftan', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/deel', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/boubou', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [ETH] },
+  { ref: 'garments/cassock', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [HIS] },
+  { ref: 'garments/houppelande', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [HIS] },
+  { ref: 'garments/priest_robe', group: 'cb_group_full', kind: 'cb_kind_coat', cover: UL, layer: 'main', styles: [FAN] },
+
+  // 上半身
+  { id: 'cb_blouse', labelJa: 'ブラウス', en: 'blouse', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD, HIS] },
+  { id: 'cb_shirt', labelJa: 'シャツ', en: 'shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD, HIS] },
+  { ref: 'parts.inner_shirt/dress_shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { ref: 'parts.inner_shirt/casual_shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { ref: 'parts.inner_shirt/poet_shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [HIS, FAN] },
+  { ref: 'parts.inner_shirt/pleated_front_shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD, HIS] },
+  { ref: 'parts.inner_shirt/bib_front_shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [HIS] },
+  { id: 'cb_tshirt', labelJa: 'Tシャツ', en: 'T-shirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { id: 'cb_tank_top', labelJa: 'タンクトップ', en: 'tank top', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { id: 'cb_sweater', labelJa: 'セーター・ニット', en: 'sweater', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD], aliases: ['ニット', 'knit'] },
+  { ref: 'garments/virgin_killer_sweater', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { id: 'cb_sweatshirt', labelJa: 'スウェット', en: 'sweatshirt', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD] },
+  { id: 'cb_hoodie', labelJa: 'パーカー', en: 'hoodie', group: 'cb_group_upper', kind: 'cb_kind_top', cover: U, layer: 'main', styles: [MOD], aliases: ['フーディ'], coreExtra: ['cb_hood'] },
+  { id: 'cb_tunic', labelJa: 'チュニック', en: 'tunic', group: 'cb_group_upper', kind: 'cb_kind_top', cover: UL, layer: 'main', styles: [HIS, FAN, ETH] },
+  { id: 'cb_doublet', labelJa: 'ダブレット', en: 'doublet', group: 'cb_group_upper', kind: 'cb_kind_jacket', cover: U, layer: 'main', styles: [HIS, FAN] },
+  { ref: 'garments/overbust_corset', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [HIS, FAN] },
+  { ref: 'parts.vest/tailored_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [MOD, HIS], aliases: ['ベスト', 'vest'] },
+  { ref: 'parts.vest/double_breasted_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [MOD, HIS] },
+  { ref: 'parts.vest/brocade_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [HIS, FAN] },
+  { ref: 'parts.vest/longline_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [MOD] },
+  { ref: 'parts.vest/knitted_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [MOD] },
+  { ref: 'parts.vest/utility_vest', group: 'cb_group_upper', kind: 'cb_kind_vest', cover: U, layer: 'cb_mid', styles: [MOD] },
+  { ref: 'garments/quilted_gambeson', group: 'cb_group_upper', kind: 'cb_kind_armor', cover: U, layer: 'cb_mid', styles: [HIS, FAN] },
+  { ref: 'garments/chainmail_tunic', group: 'cb_group_upper', kind: 'cb_kind_armor', cover: U, layer: 'outer', styles: [HIS, FAN] },
+  { id: 'cb_breastplate', labelJa: '胸当て（鎧）', en: 'breastplate', group: 'cb_group_upper', kind: 'cb_kind_armor', cover: U, layer: 'outer', styles: [HIS, FAN] },
+  { ref: 'parts.vest/armored_vest', group: 'cb_group_upper', kind: 'cb_kind_armor', cover: U, layer: 'outer', styles: [FAN] },
+
+  // 下半身
+  { id: 'cb_skirt', labelJa: 'スカート', en: 'skirt', group: 'cb_group_lower', kind: 'cb_kind_skirt', cover: L, layer: 'main', styles: [MOD, HIS, FAN] },
+  { id: 'cb_kilt', labelJa: 'キルト', en: 'kilt', group: 'cb_group_lower', kind: 'cb_kind_skirt', cover: L, layer: 'main', styles: [ETH] },
+  { ref: 'parts.cover_up/sarong', group: 'cb_group_lower', kind: 'cb_kind_skirt', cover: L, layer: 'main', styles: [MOD, ETH], aliases: ['腰布'] },
+  { id: 'cb_trousers', labelJa: 'パンツ・トラウザーズ', en: 'trousers', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD, HIS], aliases: ['スラックス', 'ズボン', 'slacks', 'pants'] },
+  { id: 'cb_jeans', labelJa: 'ジーンズ', en: 'jeans', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+  { ref: 'parts.bottoms/cargo_pants', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+  { ref: 'parts.bottoms/joggers', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+  { ref: 'parts.bottoms/culottes', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+  { ref: 'parts.bottoms/shorts', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+  { ref: 'parts.bottoms/tailored_shorts', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD, HIS] },
+  { id: 'cb_leggings', labelJa: 'レギンス', en: 'leggings', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'inner', styles: [MOD] },
+  { id: 'cb_breeches', labelJa: 'ブリーチズ（膝丈ズボン）', en: 'breeches', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [HIS, FAN] },
+  { id: 'cb_hakama', labelJa: '袴', en: 'hakama', group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [ETH] },
+  { ref: 'garments/swim_trunks', plural: true, group: 'cb_group_lower', kind: 'cb_kind_pants', cover: L, layer: 'main', styles: [MOD] },
+
+  // アウター
+  { id: 'cb_jacket', labelJa: 'ジャケット', en: 'jacket', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD, HIS, FAN] },
+  { id: 'cb_blazer', labelJa: 'ブレザー', en: 'blazer', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { id: 'cb_biker_jacket', labelJa: 'ライダースジャケット', en: 'biker jacket', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { id: 'cb_denim_jacket', labelJa: 'デニムジャケット', en: 'denim jacket', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { id: 'cb_bomber_jacket', labelJa: 'ボンバージャケット', en: 'bomber jacket', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { id: 'cb_puffer_jacket', labelJa: 'ダウンジャケット', en: 'puffer jacket', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { id: 'cb_bolero', labelJa: 'ボレロ', en: 'bolero', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD, ETH, STG] },
+  { id: 'cb_cardigan', labelJa: 'カーディガン', en: 'cardigan', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'cb_mid', styles: [MOD] },
+  { id: 'cb_tailcoat', labelJa: '燕尾服の上着', en: 'tailcoat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: U, layer: 'outer', styles: [HIS, STG] },
+  { id: 'cb_frock_coat', labelJa: 'フロックコート', en: 'frock coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [HIS, FAN] },
+  { ref: 'garments/sherwani', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [ETH] },
+  { ref: 'garments/long_coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD, FAN] },
+  { ref: 'garments/trench_coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD] },
+  { id: 'cb_peacoat', labelJa: 'ピーコート', en: 'peacoat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: U, layer: 'outer', styles: [MOD] },
+  { ref: 'garments/cape_coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD, HIS] },
+  { ref: 'garments/fur_coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD, HIS] },
+  { ref: 'garments/technical_anorak', group: 'cb_group_outer', kind: 'cb_kind_jacket', cover: U, layer: 'outer', styles: [MOD] },
+  { ref: 'garments/fishtail_parka', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD] },
+  { id: 'cb_lab_coat', labelJa: '白衣', en: 'lab coat', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [MOD] },
+  { ref: 'garments/mage_robe', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [FAN] },
+  { ref: 'garments/traveling_robe', group: 'cb_group_outer', kind: 'cb_kind_coat', cover: UL, layer: 'outer', styles: [FAN] },
+  { id: 'cb_cape', labelJa: 'ケープ', en: 'cape', group: 'cb_group_outer', kind: 'cb_kind_cape', cover: U, layer: 'outer', styles: [HIS, FAN, STG], aliases: ['ケープレット', 'capelet'] },
+  { id: 'cb_cloak', labelJa: 'マント・外套', en: 'cloak', group: 'cb_group_outer', kind: 'cb_kind_cape', cover: UL, layer: 'outer', styles: [HIS, FAN], aliases: ['マント'] },
+  { ref: 'garments/venetian_carnival_cloak', group: 'cb_group_outer', kind: 'cb_kind_cape', cover: UL, layer: 'outer', styles: [HIS, STG] },
+  { ref: 'garments/woven_poncho', group: 'cb_group_outer', kind: 'cb_kind_cape', cover: U, layer: 'outer', styles: [ETH, MOD] },
+  { id: 'cb_haori', labelJa: '羽織', en: 'haori jacket', group: 'cb_group_outer', kind: 'cb_kind_kimono', cover: U, layer: 'outer', styles: [ETH] },
+  { ref: 'garments/happi_coat', group: 'cb_group_outer', kind: 'cb_kind_kimono', cover: U, layer: 'outer', styles: [ETH] },
+  { ref: 'garments/kariginu', group: 'cb_group_outer', kind: 'cb_kind_kimono', cover: UL, layer: 'outer', styles: [ETH, HIS] },
+  { id: 'cb_tabard', labelJa: 'タバード', en: 'tabard', group: 'cb_group_outer', kind: 'cb_kind_overlay', cover: UL, layer: 'outer', styles: [HIS, FAN] },
+  { id: 'cb_surcoat', labelJa: 'サーコート', en: 'surcoat', group: 'cb_group_outer', kind: 'cb_kind_overlay', cover: UL, layer: 'outer', styles: [HIS, FAN] },
+  { id: 'cb_apron', labelJa: 'エプロン', en: 'apron', group: 'cb_group_outer', kind: 'cb_kind_overlay', cover: UL, layer: 'outer', styles: [MOD, HIS, STG] },
+
+  // インナー
+  { id: 'cb_camisole', labelJa: 'キャミソール', en: 'camisole', group: 'cb_group_inner', kind: 'cb_kind_slip', cover: U, layer: 'inner', styles: [MOD] },
+  { id: 'cb_slip', labelJa: 'スリップ（下着）', en: 'slip', group: 'cb_group_inner', kind: 'cb_kind_slip', cover: UL, layer: 'inner', styles: [MOD, HIS] },
+  { ref: 'garments/chemise', group: 'cb_group_inner', kind: 'cb_kind_slip', cover: UL, layer: 'inner', styles: [HIS] },
+  { ref: 'parts.inner_shirt/sleeveless_inner_shirt', group: 'cb_group_inner', kind: 'cb_kind_top', cover: U, layer: 'inner', styles: [MOD] },
+  { ref: 'garments/lace_bodysuit', group: 'cb_group_inner', kind: 'cb_kind_leotard', cover: UL, layer: 'inner', styles: [MOD] },
+  { ref: 'garments/babydoll', group: 'cb_group_inner', kind: 'cb_kind_slip', cover: UL, layer: 'inner', styles: [MOD] },
+  { ref: 'garments/cooling_undersuit', group: 'cb_group_inner', kind: 'cb_kind_leotard', cover: UL, layer: 'inner', styles: [FAN] },
+  { id: 'cb_petticoat', labelJa: 'ペチコート', en: 'petticoat', group: 'cb_group_inner', kind: 'cb_kind_underskirt', cover: L, layer: 'inner', styles: [HIS, MOD, STG] },
+  { id: 'cb_hoop_skirt', labelJa: 'パニエ・フープスカート', en: 'hoop skirt', group: 'cb_group_inner', kind: 'cb_kind_underskirt', cover: L, layer: 'inner', styles: [HIS, STG], aliases: ['パニエ', 'crinoline'] },
+  { id: 'cb_bloomers', labelJa: 'ドロワーズ', en: 'bloomers', plural: true, group: 'cb_group_inner', kind: 'cb_kind_pants', cover: L, layer: 'inner', styles: [HIS] },
+  { id: 'cb_nagajuban', labelJa: '長襦袢', en: 'nagajuban underkimono', group: 'cb_group_inner', kind: 'cb_kind_kimono', cover: UL, layer: 'inner', styles: [ETH] }
+];
+
+/* 旧「部位」の衣服を単品カタログへ取り込まなかったもの（意味の重複を避けるため） */
+export const notPromotedLegacyGarmentParts = [
+  { refs: ['parts.bottoms/fitted_trousers', 'parts.bottoms/straight_trousers', 'parts.bottoms/tapered_trousers', 'parts.bottoms/flared_trousers', 'parts.bottoms/wide_trousers'], reasonJa: '「パンツ」＋部位「パンツの形」で表す' },
+  { refs: ['parts.bottoms/cropped_trousers', 'parts.bottoms/ankle_pants'], reasonJa: '「パンツ」＋丈（クロップド丈・足首丈）で表す' },
+  { refs: ['parts.bottoms/pleated_skirt', 'parts.bottoms/straight_skirt', 'parts.bottoms/wrap_skirt'], reasonJa: '「スカート」＋部位「スカート形状」で表す' },
+  { refs: ['parts.bottoms/pleated_shorts'], reasonJa: '「ショートパンツ」＋胴部・構造で表す' },
+  { refs: ['parts.inner_shirt/high_collar_shirt', 'parts.inner_shirt/band_collar_shirt', 'parts.inner_shirt/ruffled_shirt', 'parts.inner_shirt/sheer_overlay_shirt'], reasonJa: '「シャツ」＋襟・装飾・素材で表す' },
+  { refs: ['parts.vest/cropped_vest'], reasonJa: '「ベスト」＋丈（クロップド丈）で表す' },
+  { refs: ['parts.vest/no_vest', 'parts.cover_up/no_cover_up'], reasonJa: '「なし」を表す値。衣装を追加しないことで表す' },
+  { refs: ['parts.cover_up/long_sleeved_cardigan'], reasonJa: '「カーディガン」＋袖で表す' },
+  { refs: ['parts.cover_up/full_back_cape', 'parts.cover_up/shoulder_cape'], reasonJa: '「ケープ」＋丈で表す' },
+  { refs: ['parts.cover_up/neck_scarf', 'parts.cover_up/sheer_cover_up', 'parts.cover_up/sheer_robe'], reasonJa: '小物・水着用の羽織りとしてPhase 2で検討' }
+];
