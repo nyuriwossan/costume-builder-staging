@@ -1,3 +1,3 @@
 /* 衣装設計工房の版。公開する版を上げるときは、ここと CHANGELOG.md を合わせて更新する。
  * 書き出す JSON にも記録する（どの版で書き出したかを後から確かめられるように）。 */
-export const APP_VERSION = '1.0.1';
+export const APP_VERSION = '1.1.0';

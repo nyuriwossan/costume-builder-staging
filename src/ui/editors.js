@@ -294,7 +294,7 @@ function accessoryPicker(app) {
       button(x.labelJa, () => setUi({ 'acc:grp': x.id }), { class: 'chip chip--small', 'aria-pressed': String(grp === x.id), 'data-k': 'acc:grp:' + x.id }))),
     results.length ? h('ul', { class: 'acc-list' }, results.slice(0, 60).map(({ type: t, option }) => h('li', {},
       button([h('strong', { text: option ? option.labelJa : t.labelJa }),
-        h('span', { class: 'card-en', lang: option ? 'en' : 'ja', text: option ? option.en : t.axes.find((a) => a.role === 'noun').options.slice(0, 4).map((x) => x.labelJa).join('・') + ' ほか' }),
+        h('span', { class: 'card-en', lang: option ? 'en' : 'ja', text: option ? option.en : (t.axes.find((a) => a.role === 'noun') || t.axes[0]).options.slice(0, 4).map((x) => x.labelJa).join('・') + ' ほか' }),
         option ? h('span', { class: 'card-meta', text: t.labelJa }) : null],
       () => open(t, option), { class: 'pick-card pick-card--row', 'data-k': 'acc:item:' + t.id + (option ? ':' + option.id : '') }))))
       : h('p', { class: 'empty', text: '見つかりませんでした。別の言葉で検索してください。' })
@@ -327,14 +327,22 @@ function accessoryEditor(app, ed) {
   }
   body.push(colorField({ k: 'ac', label: t.color.labelJa, metal: !!t.color.metal, value: d.color, allowGarment: !!g, resolved: resolveColor(o, g, d.color), ui, setUi,
     onChange: (c) => mutate(app, () => { if (c) d.color = c; else delete d.color; }) }));
-  if (t.color2) body.push(colorField({ k: 'ac2', label: t.color2.labelJa, value: d.color2, allowGarment: !!g, resolved: resolveColor(o, g, d.color2), ui, setUi,
-    onChange: (c) => mutate(app, () => { if (c) d.color2 = c; else delete d.color2; }) }));
+  if (t.color2) {
+    // 表示条件（ナースキャップの十字の色は「十字マークあり」のときだけ）。条件外でも値は消さない
+    const on = !t.color2.showWhen || axisActive(d, { showWhen: t.color2.showWhen });
+    if (on) body.push(colorField({ k: 'ac2', label: t.color2.labelJa, value: d.color2, allowGarment: !!g, resolved: resolveColor(o, g, d.color2), ui, setUi, noRed: !!t.color2.noRed,
+      onChange: (c) => mutate(app, () => { if (c) d.color2 = c; else delete d.color2; }) }));
+    else if (d.color2) {
+      const cond = t.color2.showWhen.in.map((id) => t.axes.find((a) => a.key === t.color2.showWhen.axis).options.find((x) => x.id === id)?.labelJa).join('・');
+      body.push(h('p', { class: 'field-note', text: `${t.color2.labelJa}は「${cond}」のときに出力されます（値は残っています）。` }));
+    }
+  }
   if (t.material !== false) body.push(materialField({ k: 'am', value: d.material, allowInherit: !!g, garmentMaterialLabel: g && resolveMaterial(g, g.material)?.labelJa,
     onChange: (m) => mutate(app, () => { if (m) d.material = m; else delete d.material; }) }));
   if (t.pattern) body.push(patternField({ k: 'ap', value: d.patterns, onChange: (p) => mutate(app, () => { d.patterns = p; }) }));
   if (t.decorations !== false) body.push(decorationSection(app, ed, g, t.labelJa));
   if (!ed.isNew) body.push(libraryField(button('この小物を保存', () => openSave(app, { kind: 'accessory', aIid: d.iid, draft: clone(d) }, null, { back: ed }), { class: 'btn btn--sm', 'data-k': 'ed:libsave' })));
-  const label = (t.axes.find((a) => a.role === 'noun').options.find((x) => x.id === d.values.type) || t).labelJa;
+  const label = ((t.axes.find((a) => a.role === 'noun') || { options: [] }).options.find((x) => x.id === d.values.type) || t).labelJa;
   const actions = [cancelBtn(app), commitBtn(() => {
     if (app.commit((x) => O.commitAccessory(x, d), `${label}を${ed.isNew ? '追加' : '変更'}`)) app.closeEditor();
   })];

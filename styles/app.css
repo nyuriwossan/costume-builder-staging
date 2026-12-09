@@ -231,6 +231,28 @@ body[data-route="start"] .main, body[data-route="pick"] .main, body[data-route="
 .output { margin: 0; padding: 12px 14px; border-radius: 12px; border: 1px solid var(--rule); background: var(--white); white-space: pre-wrap; overflow-wrap: anywhere;
   font: 15px/1.65 var(--latin); max-height: 60vh; overflow: auto; }
 .output[lang="ja"] { font-family: var(--sans); font-size: 14px; }
+/* 出力目的と表示の補助（プロンプト確認ページだけ） */
+.purpose { margin: 4px 0 12px; }
+.seg--grid2 { grid-auto-flow: row; grid-template-columns: 1fr 1fr; }
+.seg--grid2 button:nth-child(odd) { border-left: 0; }
+.seg--grid2 button:nth-child(n+3) { border-top: 1px solid var(--rule); }
+.purpose-notes { margin: 6px 0 8px; padding-left: 1.2em; font-size: 12px; color: var(--ink-soft); }
+.purpose-notes li + li { margin-top: 2px; }
+.display-panel { border: 1px solid var(--rule); border-radius: 12px; background: var(--white); }
+.display-panel__toggle { width: 100%; min-height: var(--tap); display: flex; flex-direction: column; align-items: flex-start; gap: 2px; padding: 8px 12px; border: 0; background: none; text-align: left; }
+.display-panel__toggle::after { content: "開く ▾"; position: absolute; right: 12px; top: 10px; font-size: 12px; color: var(--chalk); }
+.display-panel__toggle[aria-expanded="true"]::after { content: "閉じる ▴"; }
+.display-panel { position: relative; }
+.display-panel__title { font-weight: 600; font-size: 14px; padding-right: 64px; }
+.display-panel__summary { font-size: 12px; color: var(--ink-soft); }
+.display-panel__body { padding: 0 12px 12px; border-top: 1px solid var(--rule); }
+.display-panel__notes { margin: 10px 0 0; padding-left: 1.2em; font-size: 12px; color: var(--ink-soft); }
+.field--tight { margin-top: 10px; }
+.seg button:disabled { opacity: 1; color: var(--ink-soft); background: repeating-linear-gradient(135deg, var(--white) 0 6px, var(--paper-2) 6px 8px); text-decoration: line-through; }
+.chip:disabled[aria-pressed="true"] { opacity: .75; }
+.output-add { background: #FCEFD2; border-radius: 3px; padding: 1px 0; -webkit-box-decoration-break: clone; box-decoration-break: clone; }
+.output-legend { margin-top: 6px; }
+.btn--wide + .btn--wide { margin-top: 8px; }
 .issues { margin-top: 14px; font-size: 13px; color: var(--ink-soft); }
 .issues ul { margin: 0; padding-left: 1.2em; }
 

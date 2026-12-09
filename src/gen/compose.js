@@ -7,7 +7,7 @@
  * - 重ね着は、ユーザーが確定した関係（layering）があり、被覆範囲が重なるときだけ書く。一覧の順序は根拠にしない。 */
 import { getGarment, getPartType, getAccessoryType, getDecoration, getLocation, getArrangement, getPattern, getFit, getLength,
   getColor, catalog, lengthOptionsFor, isPartTypeAllowed } from '../catalog/index.js';
-import { resolveColor, resolveMaterial, partValues, accessoryValues, effectiveLayer } from '../model/resolve.js';
+import { resolveColor, resolveMaterial, partValues, accessoryValues, effectiveLayer, isRedLikeColor, axisActive } from '../model/resolve.js';
 import { joinAnd, withArticle, withArticleIfCountable, singularizeLastWord, pluralizeLastWord, tidy, capitalize, words, startsWithDeterminer } from './english.js';
 import { PALETTE_ROLES } from '../model/schema.js';
 
@@ -250,8 +250,13 @@ function accessoryPhrase(ctx, acc) {
   const garment = acc.attachedTo ? ctx.outfit.garments.find((g) => g.iid === acc.attachedTo) : null;
   const color = colorText(resolveColor(ctx.outfit, garment, acc.color), ctx.includeHex);
   if (acc.color && !color) ctx.issue('color', `小物「${t.labelJa}」の連動先の色が空のため、色を出力していません`);
-  const color2 = t.color2 ? colorText(resolveColor(ctx.outfit, garment, acc.color2), ctx.includeHex) : '';
-  if (t.color2 && acc.color2 && !color2) ctx.issue('color', `小物「${t.labelJa}」の${t.color2.labelJa}の連動先が空のため、出力していません`);
+  // 2つ目の色：表示条件（showWhen）を満たさないときは休止。赤系を出さない色（noRed）は、赤系なら出力しない
+  const color2On = !!t.color2 && (!t.color2.showWhen || axisActive(acc, { showWhen: t.color2.showWhen }));
+  const res2 = color2On ? resolveColor(ctx.outfit, garment, acc.color2) : null;
+  const red2 = !!(t.color2 && t.color2.noRed && isRedLikeColor(res2));
+  const color2 = color2On && !red2 ? colorText(res2, ctx.includeHex) : '';
+  if (color2On && acc.color2 && !res2) ctx.issue('color', `小物「${t.labelJa}」の${t.color2.labelJa}の連動先が空のため、出力していません`);
+  if (red2) ctx.issue('color', `小物「${t.labelJa}」の${t.color2.labelJa}は赤系のため出力していません（赤十字標章と混同されるため）`);
   const mat = t.material === false ? { mod: '', suffix: '' } : materialForm(resolveMaterial(garment, acc.material));
   const pattern = t.pattern ? patternSuffix(acc.patterns) : '';
   const nounOpt = by('noun')[0];
@@ -273,9 +278,13 @@ function accessoryPhrase(ctx, acc) {
     const anchor = ctx.anchor(garment);
     attach = t.attach.en.replace('{where}', loc && t.attach.locations && !loc.noArticle ? `${loc.promptEn} of the ${anchor}` : anchor);
   }
+  // 印（ナースキャップの十字）：無地は芯の前に plain、十字ありは {color} に印の色を入れる
+  const marks = by('mark');
+  const markMods = marks.map((e) => e.opt.mod).filter(Boolean);
+  const markSuffix = marks.map((e) => e.opt.suffix ? e.opt.suffix.replace('{color}', t.color2 && t.color2.apply === 'mark' && color2 ? color2 + ' ' : '') : '').filter(Boolean);
   // 英語の形容詞の順：大きさ・形（修飾語）→ 色 → 素材 → 名詞
-  const head = join(...by('mod').map((e) => e.opt.mod), color, mat.mod, base);
-  const tail = [mat.suffix, pattern, ...by('suffix').map((e) => e.opt.suffix), gemPhrase, lens, ...positions, attach].filter(Boolean).join(' ');
+  const head = join(...markMods, ...by('mod').map((e) => e.opt.mod), color, mat.mod, base);
+  const tail = [mat.suffix, pattern, ...by('suffix').map((e) => e.opt.suffix), ...markSuffix, gemPhrase, lens, ...positions, attach].filter(Boolean).join(' ');
   const text = join(head, tail);
   // 小物の装飾は小物の句の中に入るので、位置の句は配置（縁取り等）を選んだときだけ付ける
   const decos = (acc.decorations || []).map((d) => decorationPhrase(ctx, garment, d, { partHead: d.arrangement ? base : null, host: { inst: acc, garment } })).filter(Boolean);
@@ -438,7 +447,9 @@ export function japaneseStructure(outfit) {
     const sideJa = { both: '', left: '左', right: '右' }[a.side] || '';
     if (sideJa) bits.push('左右：' + sideJa);
     const c = colorJa(outfit, garment, a.color); if (c) bits.push((t && t.color ? t.color.labelJa : '色') + '：' + c);
-    const c2 = colorJa(outfit, garment, a.color2); if (c2 && t && t.color2) bits.push(t.color2.labelJa + '：' + c2);
+    const c2on = t && t.color2 && (!t.color2.showWhen || axisActive(a, { showWhen: t.color2.showWhen }));
+    const c2 = c2on ? colorJa(outfit, garment, a.color2) : '';
+    if (c2) bits.push(t.color2.labelJa + '：' + c2 + (t.color2.noRed && isRedLikeColor(resolveColor(outfit, garment, a.color2)) ? '（赤系のため出力しません）' : ''));
     const m = materialJa(garment, a.material); if (m) bits.push('素材：' + m);
     if (garment) bits.push('取り付け先：' + (getGarment(garment.catalogId)?.labelJa || '') + (a.location ? '（' + (getLocation(a.location)?.labelJa || '') + '）' : ''));
     lines.push(`　├ ${t ? t.labelJa : a.category}：${bits.join('／')}`);

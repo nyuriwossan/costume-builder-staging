@@ -1,7 +1,8 @@
 /* 編集画面の部品：選択チップ・切替・色・素材・柄 */
 import { h, button } from './dom.js';
 import { catalog, getColor } from '../catalog/index.js';
-import { normalizeHex, toHsv, fromHsv, mismatch } from '../core/color.js';
+import { normalizeHex, toHsv, fromHsv, mismatch, isRedLikeHex } from '../core/color.js';
+import { isRedLikeColor } from '../model/resolve.js';
 
 /** 選択チップ。single のとき、選択中をもう一度押すと未設定へ戻る */
 export function chipGroup({ k, label, options, value, multi = false, onChange, limit = 0, expanded = false, onExpand, disabled = false, note }) {
@@ -49,7 +50,7 @@ export function linkTargets({ allowGarment, host = null, prefer = null }) {
  * host     … 取り付け先の名前（装飾のときだけ）。連動の既定にもなる
  * metal    … 金属色の候補と「セットの金属色」を優先する
  */
-export function colorField({ k, label = '色', value, onChange, allowGarment, host = null, metal = false, resolved, ui, setUi }) {
+export function colorField({ k, label = '色', value, onChange, allowGarment, host = null, metal = false, resolved, ui, setUi, noRed = false }) {
   const mode = value ? value.mode : 'none';
   const prefer = metal ? 'set:metal' : null;
   const targets = linkTargets({ allowGarment, host, prefer });
@@ -69,22 +70,28 @@ export function colorField({ k, label = '色', value, onChange, allowGarment, ho
       h('i', { class: 'dot', style: swatchStyle(resolved && (resolved.hex || (resolved.color && resolved.color.hex))), 'aria-hidden': 'true' }),
       resolved ? `いまの色：${[resolved.color && resolved.color.labelJa, resolved.hex].filter(Boolean).join(' ')}` : '連動先の色が未設定のため、色は出力されません（ほかの色で補いません）。'));
   }
-  if (mode === 'custom') parts.push(colorPicker({ k, value, metal, onChange: (v) => onChange({ mode: 'custom', ...v }), ui, setUi }));
+  if (noRed && mode !== 'none' && isRedLikeColor(resolved)) parts.push(h('p', { class: 'field-note field-note--strong', 'data-k': k + ':rednote', text: '赤系の色は、赤十字標章と混同されるため出力しません。赤系以外の色を選んでください。' }));
+  if (mode === 'custom') parts.push(colorPicker({ k, value, metal, noRed, onChange: (v) => onChange({ mode: 'custom', ...v }), ui, setUi }));
   return h('div', { class: 'field color-field' }, parts);
 }
 
 /** 色名の見本（系統ごと）＋HEX。色名とHEXは独立 */
-export function colorPicker({ k, value = {}, onChange, ui, setUi, metal = false }) {
-  const fam = ui[k + ':fam'] || (value.colorId && getColor(value.colorId) ? getColor(value.colorId).family : metal ? 'metal' : 'white');
+export function colorPicker({ k, value = {}, onChange, ui, setUi, metal = false, noRed = false }) {
+  // noRed：赤系（赤・ピンクの系統と、赤みの強い宝石色・金属色）を候補から外し、赤系のHEXは設定させない
+  const blocked = (c) => noRed && isRedLikeColor({ color: c, hex: null });
+  const families = catalog.colorFamilies.filter((f) => !noRed || (f.id !== 'red' && f.id !== 'pink'));
+  const fam0 = ui[k + ':fam'] || (value.colorId && getColor(value.colorId) ? getColor(value.colorId).family : metal ? 'metal' : 'white');
+  const fam = families.some((f) => f.id === fam0) ? fam0 : families[0].id;
   const sel = value.colorId;
   const named = sel ? getColor(sel) : null;
   const strip = (v) => { const x = { ...v }; delete x.mode; return x; };
   const hexOpen = !!ui[k + ':hexopen'];
   const far = value.hex && named && mismatch(value.hex, named.hex);
   return h('div', { class: 'picker' },
-    h('div', { class: 'chips chips--tight', role: 'group', 'aria-label': '色の系統' }, catalog.colorFamilies.map((f) =>
+    noRed ? h('p', { class: 'field-note', text: '赤十字標章と混同されないよう、赤・ピンクなど赤系の色は選べません。' }) : null,
+    h('div', { class: 'chips chips--tight', role: 'group', 'aria-label': '色の系統' }, families.map((f) =>
       button(f.labelJa, () => setUi({ [k + ':fam']: f.id }), { class: 'chip chip--small', 'aria-pressed': String(fam === f.id), 'data-k': `${k}:fam:${f.id}` }))),
-    h('div', { class: 'swatches', role: 'group', 'aria-label': '色名' }, catalog.colors.filter((c) => c.family === fam).map((c) =>
+    h('div', { class: 'swatches', role: 'group', 'aria-label': '色名' }, catalog.colors.filter((c) => c.family === fam && !blocked(c)).map((c) =>
       button([h('i', { class: 'dot', style: swatchStyle(c.hex), 'aria-hidden': 'true' }), c.labelJa], () => {
         const v = strip(value);
         if (sel === c.id) delete v.colorId; else v.colorId = c.id;
@@ -96,6 +103,7 @@ export function colorPicker({ k, value = {}, onChange, ui, setUi, metal = false 
       button(hexOpen ? 'HEXの調整を閉じる' : 'HEXを調整', () => setUi({ [k + ':hexopen']: !hexOpen }), { class: 'btn btn--sm', 'aria-expanded': String(hexOpen), 'data-k': k + ':hexopen' })),
     far ? h('p', { class: 'field-note field-note--strong', text: `色名「${named.labelJa}」とHEXが大きく離れています。「色名＋HEX」で出力すると、画像生成AIが迷う場合があります。` }) : null,
     hexOpen ? hsvPanel({ k, hex: value.hex, reference: named && named.hex, referenceName: named && named.labelJa,
+      validate: noRed ? (hex) => (isRedLikeHex(hex) ? '赤系の色は選べません（赤十字標章と混同されるため）。色相や彩度を変えてください。' : null) : null,
       onSet: (hex) => { const v = strip(value); v.hex = hex; setUi({ [k + ':hexopen']: false }); onChange(v); },
       onClear: () => { const v = strip(value); delete v.hex; setUi({ [k + ':hexopen']: false }); onChange(v); } }) : null,
     h('p', { class: 'field-note', text: '色名とHEXは別々に保存します。HEXは「色名＋HEX」表示のときだけ出力されます。' }));
@@ -105,7 +113,7 @@ export function colorPicker({ k, value = {}, onChange, ui, setUi, metal = false 
  * 色相・彩度・明度のピッカー（旧工房の palette-picker.js の操作を移植）。
  * ドラッグ中はこの部品の中だけを書き換え、「このHEXを設定」で初めて値を確定する。
  */
-export function hsvPanel({ k, hex, reference, referenceName, onSet, onClear }) {
+export function hsvPanel({ k, hex, reference, referenceName, onSet, onClear, validate = null }) {
   const start = normalizeHex(hex) || normalizeHex(reference) || '#808080';
   const hsv = toHsv(start);
   const sv = h('div', { class: 'hsv-sv', tabindex: '0', role: 'application', 'aria-label': '彩度と明るさ。ドラッグ、または矢印キーで調整', 'data-k': k + ':sv' },
@@ -153,6 +161,8 @@ export function hsvPanel({ k, hex, reference, referenceName, onSet, onClear }) {
   const commit = () => {
     const n = normalizeHex(text.value);
     if (!n) { err.textContent = '#RRGGBB の形で入力してください（例：#2A3A63）。'; err.hidden = false; text.focus(); return; }
+    const why = validate && validate(n);
+    if (why) { err.textContent = why; err.hidden = false; return; }
     onSet(n);
   };
   text.addEventListener('keydown', (e) => { if (e.key === 'Enter') { e.preventDefault(); commit(); } });

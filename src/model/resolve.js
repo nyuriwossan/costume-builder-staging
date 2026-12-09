@@ -1,5 +1,6 @@
 /* 色・素材の継承の解決。連動先が空なら色を付けない（補完しない）。 */
 import { getColor, getMaterial, getGarment, getLayer, getAxisDef, getAxis } from '../catalog/index.js';
+import { isRedLikeHex } from '../core/color.js';
 
 /**
  * 色の参照を解決する。連動先が空なら null（別の階層へ繰り上げて補完しない）。
@@ -88,3 +89,11 @@ export function axisValues(def, inst) {
 export const partValues = (part) => axisValues(getAxisDef(part.type), part);
 export const accessoryValues = (acc) => axisValues(getAxisDef(acc.category), acc);
 export { getAxis };
+/** 解決済みの色が赤系か（ナースキャップの十字など、赤十字標章と混同されうる用途で使う）。
+ *  色名は系統（赤・ピンク）で判定し、宝石色・金属色の色名とHEXは色相で判定する */
+export function isRedLikeColor(res) {
+  if (!res) return false;
+  if (res.color && (res.color.family === 'red' || res.color.family === 'pink')) return true;
+  if (res.color && (res.color.family === 'gem' || res.color.family === 'metal') && isRedLikeHex(res.color.hex)) return true;
+  return !!(res.hex && isRedLikeHex(res.hex));
+}

@@ -7,7 +7,7 @@
  * - 関係する値が変わると fp が変わる → 再び表示
  * - 別の衣装・小物で起きた警告は対象IDが違う → 別の fp */
 import { getGarment, getAccessoryType, getColor, lengthOptionsFor, getLayer } from '../catalog/index.js';
-import { resolveColor, effectiveLayer } from './resolve.js';
+import { resolveColor, effectiveLayer, isRedLikeColor } from './resolve.js';
 import { coverageOverlap } from './coverage.js';
 import { layeringPath } from './ops.js';
 import { garmentCoreText } from '../gen/compose.js';
@@ -126,10 +126,51 @@ export const RULES = [
       messageJa: '顔全体を覆う仮面と眼鏡を同時に着けています。眼鏡を仮面の上に描かせたい場合は問題ありません。' })));
   } },
   { id: 'hat_and_hood', severity: 'info', titleJa: '帽子とフード', check(o) {
-    const hats = (o.accessories || []).filter((a) => a.category === 'cb_acc_headwear');
+    const hats = (o.accessories || []).filter((a) => a.category === 'cb_acc_headwear' || a.category === 'cb_acc_nursecap');
     const hoods = o.garments.flatMap((g) => g.parts.filter((p) => p.type === 'cb_hood').map((p) => ({ g, p })));
     return hats.flatMap((h) => hoods.map(({ g, p }) => ({ targets: [h.iid, p.iid], basis: { hat: h.values.type || null, hood: p.values.shape || null },
       messageJa: `${nameOf(o, g)}のフードと帽子・頭飾りを同時に指定しています。フードを下ろした状態などを意図しているなら問題ありません。` })));
+  } },
+  /* ナースキャップの十字（2026-12-09）。十字の有無を決めないと、画像生成AIが赤い十字を描き足すことがある */
+  { id: 'nurse_cap_mark', severity: 'info', titleJa: 'ナースキャップの十字', check(o) {
+    return (o.accessories || []).filter((a) => a.category === 'cb_acc_nursecap').map((a) => {
+      const g = a.attachedTo ? o.garments.find((x) => x.iid === a.attachedTo) : null;
+      const mark = a.values.mark || null;
+      if (mark === 'cb_ncap_plain') return null;
+      const res = mark === 'cb_ncap_cross' ? resolveColor(o, g, a.color2) : null;
+      if (res) return null;
+      return { targets: [a.iid], basis: { mark, color2: a.color2 || null },
+        messageJa: mark ? 'ナースキャップの十字の色が未指定です。画像生成AIが赤い十字で描くことがあります。色を選ぶか、「無地（十字なし）」を選んでください。'
+          : 'ナースキャップの十字マークが未指定です。画像生成AIが赤い十字を描き足すことがあります。「無地（十字なし）」か「十字マークあり」を選んでください。' };
+    }).filter(Boolean);
+  } },
+  { id: 'red_cross_like', severity: 'warning', titleJa: '赤十字標章と紛らわしい十字', check(o) {
+    const out = [];
+    for (const a of o.accessories || []) {
+      if (a.category !== 'cb_acc_nursecap' || a.values.mark !== 'cb_ncap_cross') continue;
+      const g = a.attachedTo ? o.garments.find((x) => x.iid === a.attachedTo) : null;
+      if (isRedLikeColor(resolveColor(o, g, a.color2))) out.push({ targets: [a.iid + ':2'], basis: { color2: a.color2 },
+        messageJa: 'ナースキャップの十字の色が赤系です。赤十字標章と混同されるため、十字の色は出力していません。赤系以外の色を選んでください。' });
+    }
+    // 利用者が付けた十字飾りは消さず、出力もそのまま。赤系でナース風の衣装・ナースキャップに付いているときだけ知らせる
+    const crossDecos = (owner, label, decos, garment, host) => {
+      for (const d of decos || []) {
+        if (d.catalogId !== 'cross_ornament') continue;
+        if (isRedLikeColor(resolveColor(o, garment, d.color, { host }))) out.push({ targets: [d.iid], basis: { owner, color: d.color || null },
+          messageJa: `${label}の十字飾りが赤系です。赤十字標章と混同されることがあります。意図した表現なら「このまま維持」を選べます（出力はそのままです）。` });
+      }
+    };
+    for (const g of o.garments) {
+      if (g.catalogId !== 'nurse_dress') continue;
+      crossDecos(g.iid, nameOf(o, g), g.decorations, g);
+      for (const p of g.parts) crossDecos(g.iid, nameOf(o, g) + 'のパーツ', p.decorations, g, { inst: p, garment: g });
+    }
+    for (const a of o.accessories || []) {
+      if (a.category !== 'cb_acc_nursecap') continue;
+      const g = a.attachedTo ? o.garments.find((x) => x.iid === a.attachedTo) : null;
+      crossDecos(a.iid, accName(a), a.decorations, g, { inst: a, garment: g });
+    }
+    return out;
   } },
   { id: 'length_dormant', severity: 'info', titleJa: '選べない丈', check(o) {
     return o.garments.filter((g) => g.length && !lengthOptionsFor(g.catalogId).some((l) => l.id === g.length)).map((g) => ({

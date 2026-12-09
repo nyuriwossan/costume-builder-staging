@@ -43,3 +43,11 @@ export function mismatch(hex, ref) {
   if (Math.abs(a.v - b.v) > 0.6) return true;
   return ca !== cb && Math.abs(a.s - b.s) > 0.5;
 }
+/** 赤みの強い色か（赤十字標章と混同されうる色の判定に使う）。ピンク・朱・ワインも含める */
+export function isRedLikeHex(hex) {
+  const n = normalizeHex(hex);
+  const c = n ? toHsv(n) : null;
+  if (!c) return false;
+  if (!(c.h <= 15 || c.h >= 320) || c.v < 0.35) return false;
+  return c.s >= 0.25 || (c.s >= 0.12 && c.v >= 0.6); // 淡いピンクも含める
+}

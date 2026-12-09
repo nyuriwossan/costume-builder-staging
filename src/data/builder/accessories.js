@@ -4,12 +4,14 @@
  *   suffix   … 芯の後ろに置く句（"with a wide brim"）
  *   position … 身に着ける位置。{side} に「left 」「right 」または空が入る（"on the {side}ring finger"）
  *   gem      … 宝石。"set with a ruby" の形にする。宝石の色（color2）を前に置ける
+ *   mark     … 印（ナースキャップの十字）。mod は芯の前、suffix は芯の後ろ。suffix の {color} に印の色（color2）が入る
  * 小物の設定（type 定義）
  *   group     … 小物選択の分類（首・頭まわり／手・腕／足元…）
  *   head      … 種類を選ばないときの名詞。plural は複数形の名詞
  *   side      … { mode: 'pair'（左右一組。既定は両方）| 'single'（片方に着ける。既定は指定なし）, noun: 左右を言うときの部位名 }
  *   color     … 主の色の見出し。metal:true なら金属色の候補を先に出し、連動の既定をセットの金属色にする
- *   color2    … 2つ目の色（宝石の色・レンズの色など）。役割 apply: 'gem' | 'mod'
+ *   color2    … 2つ目の色（宝石の色・レンズの色など）。役割 apply: 'gem' | 'lens' | 'mark'（ナースキャップの十字）。
+ *               noRed:true なら赤系（赤・ピンク系統、赤みの強いHEX）を選べず、出力もしない。showWhen で表示する条件を付けられる
  *   material  … false なら素材欄を出さない（軸で素材を持つ手袋など）
  *   attach    … 衣装に取り付けられる小物。{ en: 'pinned to the {where}', locations: true（取り付け先の位置を選べる） }
  *               {where} は「位置 of the 衣装名」または「衣装名」
@@ -64,6 +66,22 @@ export const accessoryTypes = [
       { key: 'wear', labelJa: 'かぶり方', role: 'position', options: [
         pos('cb_hwear_tilted', '傾けて', 'tilted to one side'), pos('cb_hwear_back', '後ろ寄りに', 'worn toward the back of the head'),
         pos('cb_hwear_low', '目深に', 'pulled low over the eyes') ] }
+    ]
+  },
+  {
+    /* ナースキャップ（2026-12-09 追加）。十字は自動では付けない。「十字マーク」で無地か十字ありかを明示し、
+     * 十字の色は赤系を選べない（赤十字標章と混同されるため。赤系は出力もしない）。英文に "red cross" は出さない。 */
+    id: 'cb_acc_nursecap', labelJa: 'ナースキャップ', group: 'cb_accg_head', head: 'nurse cap', color: { labelJa: 'キャップの色' },
+    color2: { labelJa: '十字の色', apply: 'mark', noRed: true, showWhen: { axis: 'mark', in: ['cb_ncap_cross'] } }, material: true, decorations: true,
+    axes: [
+      { key: 'type', labelJa: '形', role: 'noun', options: [
+        cb('cb_ncap_classic', '定番のナースキャップ', 'nurse cap'), cb('cb_ncap_small', '小さめのナースキャップ', 'small nurse cap'),
+        cb('cb_ncap_folded', '折り返しのあるナースキャップ', 'folded-brim nurse cap') ] },
+      { key: 'mark', labelJa: '十字マーク', role: 'mark', options: [
+        { id: 'cb_ncap_plain', labelJa: '無地（十字なし）', mod: 'plain', suffix: 'with no cross or emblem' },
+        { id: 'cb_ncap_cross', labelJa: '十字マークあり', suffix: 'with a small {color}cross mark' } ] },
+      { key: 'wear', labelJa: 'かぶり方', role: 'position', options: [
+        pos('cb_ncwear_back', '後ろ寄りに', 'worn toward the back of the head'), pos('cb_ncwear_tilted', '傾けて', 'tilted to one side') ] }
     ]
   },
   {
