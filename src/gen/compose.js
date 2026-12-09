@@ -240,6 +240,18 @@ function makeContext(outfit, includeHex) {
 }
 
 
+/* 小物の修飾語が、種類の名詞句にすでに同じ意味で入っているか（2026-12-09）。
+ * 例：種類「ニーハイブーツ」(polished knee-high boots) に丈「膝下」(knee-high) → knee-high を重ねない。
+ * 同じ小物の中の、修飾語と種類名の重なりだけを見る。色・素材・装飾・別の衣装の語には触れない。 */
+const SAME_MEANING = { 'ankle-high': /\bankle boots\b/ };
+function modInNoun(mod, noun) {
+  if (!mod || !noun) return false;
+  const m = String(mod).toLowerCase(), n = String(noun).toLowerCase();
+  const esc = m.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
+  if (new RegExp('(^|[^a-z-])' + esc + '($|[^a-z-])').test(n)) return true;
+  return !!(SAME_MEANING[m] && SAME_MEANING[m].test(n));
+}
+
 /* ---------- 小物 ---------- */
 function accessoryPhrase(ctx, acc) {
   const t = getAccessoryType(acc.category);
@@ -283,7 +295,7 @@ function accessoryPhrase(ctx, acc) {
   const markMods = marks.map((e) => e.opt.mod).filter(Boolean);
   const markSuffix = marks.map((e) => e.opt.suffix ? e.opt.suffix.replace('{color}', t.color2 && t.color2.apply === 'mark' && color2 ? color2 + ' ' : '') : '').filter(Boolean);
   // 英語の形容詞の順：大きさ・形（修飾語）→ 色 → 素材 → 名詞
-  const head = join(...markMods, ...by('mod').map((e) => e.opt.mod), color, mat.mod, base);
+  const head = join(...[...markMods, ...by('mod').map((e) => e.opt.mod)].filter((m) => !modInNoun(m, base)), color, mat.mod, base);
   const tail = [mat.suffix, pattern, ...by('suffix').map((e) => e.opt.suffix), ...markSuffix, gemPhrase, lens, ...positions, attach].filter(Boolean).join(' ');
   const text = join(head, tail);
   // 小物の装飾は小物の句の中に入るので、位置の句は配置（縁取り等）を選んだときだけ付ける

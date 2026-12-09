@@ -96,7 +96,7 @@ function displayPanel(app, s, setDisplay, setPref) {
 function purposeNotes(outfit, s, out) {
   const list = [getPurpose(s.purpose).noteJa];
   if (s.purpose === 'tachie') list.push('透明な背景の画像にはなりません。「白」は白地として描かせる指定です。');
-  if (s.purpose === 'sheet') list.push('三面図の並び方や、3方向で衣装をそろえることは、画像生成AIによっては正確に再現されないことがあります。');
+  if (s.purpose === 'sheet') list.push('3体を横に並べるため、画像の比率は横長（4:3・16:9 など）がおすすめです。', '三面図の並び方や、3方向で衣装をそろえることは、画像生成AIによっては正確に再現されないことがあります。');
   if (out.addition && hasMerfolk(outfit)) list.push('人魚の衣装があるため、足と立ち姿の指定を尾びれ向けに置き換えています。');
   return list;
 }

@@ -94,26 +94,28 @@ export function displayWords(settings, { tail = false } = {}) {
   const bg = BACKGROUNDS.find((b) => b.id === s.bg);
   const sheet = s.purpose === 'sheet';
   const pose = poseWords(s.pose, { sheet, tail });
-  const visible = tail ? 'entire tail visible' : 'feet visible';
+  // 人魚：尾びれの先端まで画面内に収める（2026-12-09 強化）
+  const visible = tail ? ['entire tail visible', 'tail fin fully in frame'] : ['feet visible'];
+  const toEnd = tail ? 'from head to the tip of the tail fin, with the entire tail and tail fin fully inside the frame' : 'from head to toe with the feet visible';
   const tags = [];
   const sentences = [];
   const center = s.center ? 'centered in the frame' : '';
   if (s.purpose === 'sheet') {
     tags.push('outfit reference sheet', 'character turnaround', 'three views side by side', 'front view', 'side view', 'back view',
       'same character in every view', 'same outfit in every view', 'consistent proportions', 'same scale', 'orthographic views',
-      'full body', 'uncropped', visible, ...pose.tags);
+      'full body', 'uncropped', ...visible, ...pose.tags);
     if (bg.tag) tags.push(bg.tag);
     sentences.push('Outfit reference sheet, a character turnaround with three views side by side in a single image: the front view, side view, and back view of the same character wearing the same outfit in every view.');
-    const rest = [`each view is full body and uncropped ${tail ? 'from head to tail fin with the entire tail visible' : 'from head to toe with the feet visible'}`,
+    const rest = [`each view is full body and uncropped ${toEnd}`,
       'drawn at the same scale with consistent proportions',
       'shown as orthographic views without perspective distortion', pose.clause, bg.clause].filter(Boolean);
     sentences.push(capitalize(rest.join(', ')) + '.');
   } else if (s.purpose === 'fullbody') {
-    tags.push('full body', 'uncropped', visible, 'outfit clearly visible', ...pose.tags);
+    tags.push('full body', 'uncropped', ...visible, 'outfit clearly visible', ...pose.tags);
     if (s.center) tags.push('centered composition');
     if (bg.tag) tags.push(bg.tag);
     const bits = ['Full-body view showing the entire outfit clearly',
-      tail ? 'uncropped from head to tail fin with the entire tail visible' : 'uncropped from head to toe with the feet visible',
+      'uncropped ' + toEnd,
       pose.clause, center, bg.clause].filter(Boolean);
     sentences.push(bits.join(', ') + '.');
   } else if (s.purpose === 'tachie') {
